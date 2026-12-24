@@ -5,10 +5,11 @@ import { COLORS, LIMITS, checkDrawing } from "./rules.js";
 const PAGE_SIZE = 60;
 const FIELDS = "id, pixels, name, author, density, submitted_at, status";
 const PUBLIC = "id, pixels, name, author, density, submitted_at AS submittedAt";
+// cloudflareinsights.com is the cookie-free visitor counter Cloudflare adds to jkwoo.dev sites.
 const HEADERS = {
   "content-type": "text/html; charset=utf-8",
   "cache-control": "private, no-store",
-  "content-security-policy": "default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self'; "
+  "content-security-policy": "default-src 'none'; script-src 'self' https://static.cloudflareinsights.com; connect-src 'self' https://cloudflareinsights.com; img-src 'self'; "
     + "style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; "
     + "form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
   "x-content-type-options": "nosniff",
