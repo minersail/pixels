@@ -1,36 +1,28 @@
-$(document).ready(() => {
-    $(".nav-items").toggle();
+// The menu button opens the menu, and can be dragged anywhere on the page.
+const nav = document.querySelector(".nav");
+const button = nav.querySelector(".hamburger");
+const items = nav.querySelector(".nav-items");
+let start = null;
+let moved = false;
 
-    let clicked = false;
-    let moving = false;
-    let startPos = {x: 0, y: 0};
-    let mouseStartPos = {x: 0, y: 0};
-    $(".hamburger").mousedown(e => {
-        clicked = true;
-        moving = false;
-        mouseStartPos.x = e.clientX;
-        mouseStartPos.y = e.clientY;
-        startPos.x = parseInt($(".nav").css("left"));
-        startPos.y = parseInt($(".nav").css("top"));
-    });    
-    $(".hamburger").mouseup(e => {
-        clicked = false;
-    });
-    $("body").mousemove(e => {
-        if (clicked) {
-            let disp = {x: e.clientX - mouseStartPos.x, y: e.clientY - mouseStartPos.y};
-            if (Math.abs(disp.x) + Math.abs(disp.y) > 0) {
-                moving = true;
-            }
-            
-            $(".nav").css("left", startPos.x + disp.x);
-            $(".nav").css("top", startPos.y + disp.y);
-        }
-    });
-    $(".hamburger").click(e => {
-        if (!moving) {
-            $(".hamburger").toggleClass("is-active");
-            $(".nav-items").slideToggle();
-        }
-    });
-})
+button.addEventListener("pointerdown", e => {
+    button.setPointerCapture(e.pointerId);
+    start = { x: e.clientX - nav.offsetLeft, y: e.clientY - nav.offsetTop, px: e.clientX, py: e.clientY };
+    moved = false;
+});
+button.addEventListener("pointermove", e => {
+    if (!start) return;
+    // A finger wobbles a little on a tap, so ignore tiny movements.
+    if (!moved && Math.hypot(e.clientX - start.px, e.clientY - start.py) < 6) return;
+    moved = true;
+    const maxX = document.documentElement.clientWidth - button.offsetWidth;
+    nav.style.left = `${Math.min(Math.max(e.clientX - start.x, 0), maxX)}px`;
+    nav.style.top = `${Math.max(e.clientY - start.y, 0)}px`;
+});
+["pointerup", "pointercancel"].forEach(type => button.addEventListener(type, () => { start = null; }));
+button.addEventListener("click", () => {
+    if (moved) { moved = false; return; }
+    items.hidden = !items.hidden;
+    button.classList.toggle("is-active", !items.hidden);
+    button.setAttribute("aria-expanded", !items.hidden);
+});

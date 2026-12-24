@@ -1,19 +1,12 @@
 {
-    "name": "p5-reddit-clone",
-    "version": "1.0.0",
-    "description": "",
-    "main": "index.js",
-    "scripts": {
-        "start": "node index.js",
-        "test": "echo \"Error: no test specified\" && exit 1"
-    },
-    "keywords": [],
-    "author": "",
-    "license": "ISC",
-    "dependencies": {
-        "body-parser": "^1.17.1",
-        "express": "^4.15.2",
-        "express-handlebars": "^3.0.0",
-        "morgan": "^1.8.1"
-    }
+  "name": "pixels",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler d1 migrations apply pixels --local && wrangler dev",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
 }
