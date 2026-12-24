@@ -8,12 +8,12 @@
   // Only pixels.jkwoo.dev is public: no workers.dev address or preview links.
   "workers_dev": false,
   "preview_urls": false,
-  "d1_databases": [{ "binding": "DB", "database_name": "pixels", "database_id": "DB_ID" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "pixels", "database_id": "7f039673-b929-4be4-b8cd-055009d9ec47" }],
   "ratelimits": [{ "name": "PER_MINUTE", "namespace_id": "7401", "simple": { "limit": 5, "period": 60 } }],
   "triggers": { "crons": ["10 0 * * *"] },
   // Who may open /review is set in Cloudflare Access. These only identify that sign-in; neither is secret.
   "vars": {
     "ACCESS_TEAM": "https://ella-terran.cloudflareaccess.com",
-    "REVIEW_AUD": "AUD_ID"
+    "REVIEW_AUD": "29df5ee8a224a72f76f916afe090d6afc054011b08f537ec0ea5f033627eb4cf"
   }
 }

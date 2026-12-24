@@ -4,6 +4,7 @@ import { COLORS, LIMITS, checkDrawing } from "./rules.js";
 
 const PAGE_SIZE = 60;
 const FIELDS = "id, pixels, name, author, density, submitted_at, status";
+const PUBLIC = "id, pixels, name, author, density, submitted_at AS submittedAt";
 const HEADERS = {
   "content-type": "text/html; charset=utf-8",
   "cache-control": "private, no-store",
@@ -68,7 +69,6 @@ async function browse(request, env, url) {
   const me = myKey(request);
   const [, first, second, extra] = url.pathname.split("/");
   const asc = url.searchParams.get("sort") !== "descending";
-  if (extra !== undefined) return notFound("This page doesn't exist.");
 
   if (url.pathname === "/") {
     const search = (url.searchParams.get("q") || "").trim().slice(0, LIMITS.name);
@@ -91,7 +91,7 @@ async function browse(request, env, url) {
       footer: pages.sortFooter("/density", asc),
     }));
   }
-  if (first === "color" && Object.hasOwn(COLORS, second)) {
+  if (first === "color" && extra === undefined && Object.hasOwn(COLORS, second)) {
     return send(pages.filtered({
       ...await list(env, me, url, { where: "instr(pixels, ?) > 0", values: [COLORS[second]] }),
       title: `${second} pictures`,
@@ -103,7 +103,7 @@ async function browse(request, env, url) {
       `SELECT author FROM drawings WHERE ${VISIBLE} GROUP BY lower(author) ORDER BY min(id) LIMIT 500`).bind(me).all();
     return send(pages.authors(results.map(r => r.author)));
   }
-  if (first === "authors" && second) {
+  if (first === "authors" && second && extra === undefined) {
     let author;
     try { author = decodeURIComponent(second); } catch { return notFound("This page doesn't exist."); }
     const found = await list(env, me, url, { where: "lower(author) = lower(?)", values: [author] });
@@ -117,7 +117,18 @@ async function browse(request, env, url) {
       `SELECT ${FIELDS} FROM drawings WHERE status = 'approved' ORDER BY random() LIMIT 1`).first();
     return drawing ? send(pages.picture(drawing)) : notFound("Nothing here yet.");
   }
-  if (first === "id" && /^\d{1,12}$/.test(second)) {
+  if (url.pathname === "/api/all") {
+    const { results } = await env.DB.prepare(
+      `SELECT ${PUBLIC} FROM drawings WHERE status = 'approved' ORDER BY submitted_at DESC, id DESC LIMIT 500`).all();
+    return Response.json(results);
+  }
+  const apiId = /^\/api\/id\/(\d{1,12})$/.exec(url.pathname);
+  if (apiId) {
+    const drawing = await env.DB.prepare(
+      `SELECT ${PUBLIC} FROM drawings WHERE status = 'approved' AND id = ?`).bind(Number(apiId[1])).first();
+    return drawing ? Response.json(drawing) : sorry("This drawing doesn't exist.", 404);
+  }
+  if (first === "id" && extra === undefined && /^\d{1,12}$/.test(second)) {
     const drawing = await env.DB.prepare(
       `SELECT ${FIELDS} FROM drawings WHERE ${VISIBLE} AND id = ?`).bind(me, Number(second)).first();
     return drawing ? send(pages.picture(drawing)) : notFound("This drawing doesn't exist.");

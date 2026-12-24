@@ -124,7 +124,7 @@ export const submit = () => page("Submit your own", html`
   <form class="form">
     <button type="button" class="palette c-black" aria-label="Next color"></button>
     <input type="text" name="name" maxlength="${LIMITS.name}" placeholder="Name your drawing!" aria-label="Name your drawing" autocomplete="off" required>
-    <input type="text" name="author" maxlength="${LIMITS.author}" placeholder="Created by... (a nickname)" aria-label="Created by, a nickname" autocomplete="off">
+    <input type="text" name="author" maxlength="${LIMITS.author}" placeholder="By... (nickname)" aria-label="Created by, a nickname" autocomplete="off">
     <button class="submit">Submit</button>
   </form>
   <p class="note" id="message" role="status">New drawings join the gallery once they're approved.</p>
